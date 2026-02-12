@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rabi Voice Friend</title>
+</head>
+<body style="background:black;color:white;text-align:center;padding:40px;">
+
+<h1>Rabi's Voice AI Friend 🎤💙</h1>
+
+<input id="text" placeholder="Bolo Rabi..." style="width:300px;padding:10px;">
+<br><br>
+
+<button onclick="send()">Send</button>
+<button onclick="startVoice()">🎤 Speak</button>
+
+<p id="reply"></p>
+
+<script>
+async function send() {
+  const message = document.getElementById("text").value;
+
+  const res = await fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ message })
+  });
+
+  const data = await res.json();
+  document.getElementById("reply").innerText = data.reply;
+
+  speak(data.reply);
+}
+
+function speak(text) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "hi-IN";
+  window.speechSynthesis.speak(speech);
+}
+
+function startVoice() {
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = "hi-IN";
+
+  recognition.onresult = function(event) {
+    const voiceText = event.results[0][0].transcript;
+    document.getElementById("text").value = voiceText;
+    send();
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
